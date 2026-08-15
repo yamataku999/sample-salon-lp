@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>サンプルサロン | 整体・鍼・脱毛</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700;800&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          cream: '#FAF8F4',
+          ink: '#2B2926',
+          inkgray: '#6B6862',
+          sage: '#7E9678',
+          sagedark: '#5F7859',
+          sagelight: '#EEF2EA',
+          rose: '#E7BAB2',
+          roselight: '#F7E9E6',
+          line: '#06C755',
+          footerbg: '#2A2724',
+        },
+        fontFamily: {
+          sans: ['"Noto Sans JP"', 'sans-serif'],
+          serif: ['"Noto Serif JP"', 'serif'],
+        },
+      },
+    },
+  };
+</script>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: #FAF8F4; color: #2B2926; }
+  .font-serif-jp { font-family: 'Noto Serif JP', serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+/* ---------------- Icons (hand-drawn, lucide-style: 1.5-2px stroke, round caps) ---------------- */
+const Icon = ({ children, size = 20, className = "", strokeWidth = 1.8 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}>
+    {children}
+  </svg>
+);
+const PhoneIcon = (p) => <Icon {...p}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></Icon>;
+const ChevronRight = (p) => <Icon {...p}><path d="m9 18 6-6-6-6"/></Icon>;
+const ChevronDown = (p) => <Icon {...p}><path d="m6 9 6 6 6-6"/></Icon>;
+const PlusIcon = (p) => <Icon {...p}><path d="M12 5v14M5 12h14"/></Icon>;
+const MapPinIcon = (p) => <Icon {...p}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></Icon>;
+const SmartphoneIcon = (p) => <Icon {...p}><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></Icon>;
+const ClipboardIcon = (p) => <Icon {...p}><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 10h6M9 14h6M9 18h3"/></Icon>;
+const HandsIcon = (p) => <Icon {...p}><path d="M12 4v16"/><path d="M5 9c0-3 3-5 7-5s7 2 7 5-3 5-7 5-7-2-7-5Z"/></Icon>;
+const SparkleIcon = (p) => <Icon {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></Icon>;
+const CalculatorIcon = (p) => <Icon {...p}><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="16" y1="15" x2="16" y2="19"/><line x1="8" y1="19" x2="8" y2="19"/><line x1="12" y1="19" x2="12" y2="19"/></Icon>;
+const InstagramIcon = (p) => <Icon {...p}><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></Icon>;
+const ArrowUpIcon = (p) => <Icon {...p}><path d="M12 19V5M5 12l7-7 7 7"/></Icon>;
+const CarIcon = (p) => <Icon {...p}><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/><path d="M3 17v-4l2-5h14l2 5v4"/></Icon>;
+const CreditCardIcon = (p) => <Icon {...p}><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></Icon>;
+const MenuIcon = (p) => <Icon {...p}><path d="M4 6h16M4 12h16M4 18h16"/></Icon>;
+const XIcon = (p) => <Icon {...p}><path d="M18 6 6 18M6 6l12 12"/></Icon>;
+const ArrowRightIcon = (p) => <Icon {...p}><path d="M5 12h14M13 6l6 6-6 6"/></Icon>;
+const ShaverIcon = (p) => <Icon {...p}><rect x="7" y="3" width="10" height="5" rx="1.5"/><path d="M9.5 3.5v4M12 3.5v4M14.5 3.5v4"/><path d="M12 8v12"/><path d="M9 20h6"/></Icon>;
+const SittingIcon = (p) => <Icon {...p}><circle cx="8" cy="4.5" r="2.3"/><path d="M8 7.5v5h7v6"/></Icon>;
+const DropletIcon = (p) => <Icon {...p}><path d="M12 3s7 7.5 7 12a7 7 0 1 1-14 0c0-4.5 7-12 7-12Z"/></Icon>;
+const TagIcon = (p) => <Icon {...p}><path d="M12 2 3 11v0a2 2 0 0 0 0 2.8l7.2 7.2a2 2 0 0 0 2.8 0L21 12.8V2Z"/><circle cx="16.5" cy="7.5" r="1.2"/></Icon>;
+const WalletIcon = (p) => <Icon {...p}><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18"/><circle cx="16" cy="14.5" r="1.3"/></Icon>;
+const ShieldIcon = (p) => <Icon {...p}><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><path d="M9.5 12l1.8 1.8L14.5 10"/></Icon>;
+const LineIcon = ({ size = 18, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} fill="currentColor">
+    <path d="M12 2C6.48 2 2 5.79 2 10.5c0 4.14 3.5 7.6 8.24 8.32.32.07.76.21.87.49.1.25.06.65.03.9l-.14 1.03c-.04.3-.24 1.18 1.03.64 1.28-.53 6.9-4.06 9.42-6.96C22.99 13.36 22 11.9 22 10.5 22 5.79 17.52 2 12 2Z"/>
+  </svg>
+);
+const HotpepperDot = ({ className = "" }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" className={className} fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>
+);
+
+/* ---------------- placeholder image helper ---------------- */
+const ph = (w, h, bg, fg, text) =>
+  `https://placehold.co/${w}x${h}/${bg}/${fg}?text=${encodeURIComponent(text)}&font=noto-sans-jp`;
+
+/* ---------------- Header ---------------- */
+const navLinks = [
+  { href: "#concept", label: "コンセプト" },
+  { href: "#menu", label: "メニュー・料金" },
+  { href: "#flow", label: "ご利用の流れ" },
+  { href: "#faq", label: "よくあるご質問" },
+  { href: "#access", label: "アクセス" },
+];
+function Header() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="w-full sticky top-0 z-50 bg-cream/90 backdrop-blur">
+      <div className="max-w-[1280px] mx-auto px-6 md:px-10 h-[84px] flex items-center justify-between">
+        <div className="leading-tight">
+          <div className="font-serif-jp text-lg md:text-xl tracking-wide text-ink">サンプルサロン</div>
+          <div className="text-[10px] text-inkgray tracking-[0.2em] mt-0.5">整体・鍼・脱毛</div>
+        </div>
+
+        <div className="flex items-center gap-5">
+          <a href="tel:0120345678" aria-label="電話をかける" className="text-ink hover:text-sage transition">
+            <PhoneIcon size={20} strokeWidth={1.5} />
+          </a>
+          <button onClick={() => setOpen(!open)} aria-label="メニューを開く" className="text-ink hover:text-sage transition">
+            {open ? <XIcon size={22} strokeWidth={1.5} /> : <MenuIcon size={22} strokeWidth={1.5} />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="absolute top-full left-0 w-full bg-cream border-t border-[#EAE5DC] shadow-sm">
+          <div className="max-w-[1280px] mx-auto px-6 md:px-10 py-6 flex flex-col gap-4">
+            {navLinks.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="text-sm text-ink hover:text-sage transition">
+                {n.label}
+              </a>
+            ))}
+            <a href="#" className="mt-2 inline-flex items-center justify-center gap-1.5 bg-line text-white text-sm font-medium px-5 py-2.5 rounded-full hover:opacity-90 transition w-fit">
+              <LineIcon size={16} />
+              <span>LINEで予約する</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+/* ---------------- Hero ---------------- */
+function Hero() {
+  return (
+    <section className="relative overflow-hidden bg-cream pb-16 md:pb-24">
+      <div className="max-w-[1280px] mx-auto px-6 md:px-10">
+        {/* mobile */}
+        <div className="md:hidden">
+          <div className="relative h-[380px]">
+            {/* photo 1: towel, top-left */}
+            <div className="absolute top-0 left-0 w-[64%] aspect-square">
+              <div className="absolute inset-0 translate-x-[10px] translate-y-[10px] bg-sage" />
+              <img src="images/hero-towel.jpg" alt="タオルとユーカリ" className="relative w-full h-full object-cover object-[15%_75%]" />
+            </div>
+            {/* photo 2: vase, overlapping bottom-right */}
+            <div className="absolute top-[150px] right-0 w-[64%] aspect-square z-10">
+              <div className="absolute inset-0 translate-x-[10px] translate-y-[10px] bg-sage" />
+              <img src="images/hero-vase.jpg" alt="花瓶と白い花" className="relative w-full h-full object-cover object-[95%_50%]" />
+            </div>
+            {/* decorative accents */}
+            <img src="images/deco-dots.png" alt="" className="absolute bottom-2 left-2 w-14 opacity-50 pointer-events-none" />
+          </div>
+
+          <div className="relative mt-6">
+            <img src="images/deco-sparkle.png" alt="" className="absolute -top-3 -left-1 w-6 opacity-80 pointer-events-none" />
+            <h1 className="font-serif-jp text-[22px] leading-[1.6] text-ink font-medium pl-6">
+              整えて、美しく、<br />自信のある毎日へ。
+            </h1>
+          </div>
+          <p className="mt-3 text-[13px] text-inkgray tracking-wide">
+            整体・鍼・脱毛のトータルケアサロン
+          </p>
+        </div>
+
+        {/* desktop: asymmetric collage */}
+        <div className="hidden md:grid grid-cols-2 gap-6 h-[600px]">
+          <div className="relative flex flex-col gap-4">
+            <img
+              src="images/hero-towel.jpg"
+              alt="タオルとユーカリ"
+              className="w-full h-full object-cover object-[15%_75%]"
+            />
+            <img src="images/deco-ring.png" alt="" className="absolute -bottom-6 -left-6 w-24 opacity-90 pointer-events-none" />
+          </div>
+
+          <div className="relative flex flex-col gap-4">
+            <img src="images/deco-blob-outline.png" alt="" className="absolute -top-8 right-6 w-28 opacity-80 pointer-events-none" />
+            <div className="flex-[1.1] min-h-0 flex items-center px-8">
+              <div>
+                <h1 className="font-serif-jp text-[38px] leading-[1.6] text-ink font-medium">
+                  整えて、美しく、<br />自信のある毎日へ。
+                </h1>
+                <p className="mt-5 text-[15px] text-inkgray tracking-wide">
+                  整体・鍼・脱毛のトータルケアサロン
+                </p>
+              </div>
+            </div>
+            <img
+              src="images/hero-vase.jpg"
+              alt="花瓶と白い花"
+              className="w-full flex-1 object-cover min-h-0"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Concept ---------------- */
+function Concept() {
+  return (
+    <section id="concept" className="relative bg-cream py-16 md:py-24 overflow-hidden scroll-mt-[84px]">
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: 'url(images/bg-texture-green.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+      />
+      <div className="absolute inset-0 bg-cream/70" />
+      <svg className="absolute -left-10 top-10 w-[420px] opacity-70 -z-0" viewBox="0 0 400 200" fill="none">
+        <path d="M0,120 C80,60 160,160 240,90 C300,40 360,100 400,70" stroke="#B9CBB2" strokeWidth="14" fill="none" opacity="0.5"/>
+        <path d="M0,150 C90,90 170,180 260,110 C320,60 370,120 400,95" stroke="#CFDCC9" strokeWidth="10" fill="none" opacity="0.5"/>
+      </svg>
+      <div className="relative max-w-[1200px] mx-auto px-6 md:px-10 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div>
+          <p className="text-[12px] tracking-[0.25em] text-sage font-semibold">SALON CONCEPT</p>
+          <h2 className="font-serif-jp text-2xl md:text-[32px] leading-[1.6] text-ink mt-4">
+            心と身体を整え、<br />本来の美しさを引き出す。
+          </h2>
+          <p className="mt-6 text-sm md:text-[15px] leading-[2] text-inkgray">
+            サンプルサロンは、整体・鍼・脱毛を通じて、お客様一人ひとりの健康と美しさをサポートします。落ち着いた空間で、心からリラックスできる時間を。効果を実感できる施術を、丁寧にご提供します。
+          </p>
+        </div>
+        <div className="relative">
+          <img src="images/deco-wreath.png" alt="" className="absolute -top-10 -right-8 w-24 opacity-80 pointer-events-none" />
+          <img
+            src="images/concept-room.jpg"
+            alt="サロン内観"
+            className="w-full rounded-[6px] object-cover aspect-[4/3]"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Concerns ---------------- */
+const concerns = [
+  { t: "毎朝の髭剃りが\n面倒", Icon: ShaverIcon },
+  { t: "姿勢の悪さや\n身体の歪みが気になる", Icon: SittingIcon },
+  { t: "むくみやたるみを\n改善したい", Icon: DropletIcon },
+  { t: "ムダ毛処理の手間や\n肌荒れが気になる", Icon: TagIcon },
+  { t: "価格が高いのでは\nと不安", Icon: WalletIcon },
+  { t: "勧誘されないか\n心配", Icon: ShieldIcon },
+];
+function Concerns() {
+  return (
+    <section className="relative bg-cream py-16 md:py-24 overflow-hidden">
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: 'url(images/bg-texture-blue.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+      />
+      <div className="absolute inset-0 bg-cream/70" />
+      <div className="relative max-w-[1200px] mx-auto px-6 md:px-10">
+        <h2 className="text-center font-serif-jp text-xl md:text-2xl text-ink mb-12">
+          こんなお悩みありませんか？
+        </h2>
+        <div className="flex flex-wrap md:flex-nowrap items-start justify-center gap-x-8 gap-y-10">
+          {concerns.map(({ t, Icon }, i) => (
+            <div key={i} className="w-[110px] md:w-auto flex flex-col items-center text-center">
+              <div className="w-20 h-20 md:w-[104px] md:h-[104px] rounded-full bg-sagelight flex items-center justify-center text-sage">
+                <Icon size={30} strokeWidth={1.5} />
+              </div>
+              <p className="mt-3 text-[12px] md:text-[13px] leading-[1.6] text-inkgray whitespace-pre-line">
+                {t}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Reasons ---------------- */
+const reasons = [
+  { n: "01", t: "オーダーメイド施術", d: "一人ひとりの悩みに合わせた施術で、根本からの改善を目指します。", img: "images/reason-01.jpg" },
+  { n: "02", t: "リラックスできる空間", d: "落ち着いたプライベート空間で、心からリラックスしていただけます。", img: "images/reason-02.jpg" },
+  { n: "03", t: "経験豊富な施術者", d: "豊富な知識と技術で、効果をしっかり実感いただけます。", img: "images/reason-03.jpg" },
+  { n: "04", t: "勧誘なしで安心", d: "無理な勧誘は一切ありません。安心して通えるサロンです。", img: "images/reason-04.jpg" },
+  { n: "05", t: "都度払いで通いやすい", d: "明確な料金設定で、安心してご利用いただけます。", img: ph(900, 480, 'F1EDE5', '2B2926', 'Treatment Device'), hidden: true },
+];
+function Reasons() {
+  return (
+    <section className="bg-cream py-16 md:py-24">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+        <h2 className="text-center font-serif-jp text-xl md:text-2xl text-ink mb-14">
+          サンプルサロンが選ばれる理由
+        </h2>
+        <div className="flex flex-col gap-10 md:gap-14">
+          {reasons.filter((r) => !r.hidden).map((r, i) => {
+            const imgFirst = i % 2 === 0;
+            return (
+              <div key={r.n} className="grid md:grid-cols-2 gap-6 md:gap-14 items-center">
+                <div className={imgFirst ? "order-1" : "order-1 md:order-2"}>
+                  <img
+                    src={r.img}
+                    className="w-full rounded-[6px] object-cover aspect-[16/9]"
+                    alt={r.t}
+                  />
+                </div>
+                <div className={imgFirst ? "order-2" : "order-2 md:order-1"}>
+                  <div className="flex items-start gap-4">
+                    <span className="font-serif-jp text-4xl md:text-5xl text-sage/70 leading-none">{r.n}</span>
+                    <div>
+                      <h3 className="text-lg md:text-xl font-semibold text-ink">{r.t}</h3>
+                      <p className="mt-3 text-[13px] md:text-sm leading-[1.9] text-inkgray max-w-sm">{r.d}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Menu ---------------- */
+const bodyMenu = [
+  ["小顔整体", "¥7,000"],
+  ["美容整体＋腸整体（自律神経の整体）", "¥9,000"],
+  ["小顔整体＋美容整体", "¥14,000"],
+  ["美容鍼", "¥6,600"],
+  ["悩み特化美容鍼（食いばり・むくみ・リフトアップ・肌荒れ）", "¥11,000"],
+  ["美容鍼＋整体", "¥14,000"],
+];
+const hairMenuLeft = [
+  ["全身脱毛（VIO有り）", "¥22,000"],
+  ["全身脱毛（VIO無し）", "¥20,000"],
+  ["顔", "¥5,000"],
+  ["脚", "¥7,000"],
+  ["足", "¥10,000"],
+];
+const hairMenuRight = [
+  ["腕＋足", "¥14,000"],
+  ["VIO", "¥9,000"],
+];
+function MenuTable({ title, badge, headerBg, children }) {
+  return (
+    <div className="flex-1">
+      <div className={`flex items-center justify-between rounded-t-[4px] px-5 py-3 ${headerBg}`}>
+        <span className="text-white font-semibold text-[15px] tracking-wide">{title}</span>
+        <span className="text-[11px] bg-white/85 text-ink px-2.5 py-1 rounded-full">{badge}</span>
+      </div>
+      <div className="border border-t-0 border-[#EAE5DC] rounded-b-[4px] overflow-hidden">
+        {children}
+      </div>
+    </div>
+  );
+}
+function MenuRow({ name, price, alt }) {
+  return (
+    <div className={`flex items-center justify-between px-5 py-3 text-[13px] md:text-sm ${alt ? "bg-[#F7F4EE]" : "bg-white"}`}>
+      <span className="text-ink pr-4">{name}</span>
+      <span className="text-ink font-medium shrink-0">{price}</span>
+    </div>
+  );
+}
+function Menu() {
+  return (
+    <section id="menu" className="relative bg-cream py-16 md:py-24 scroll-mt-[84px] overflow-hidden">
+      <img src="images/deco-circle-green.png" alt="" className="absolute top-6 right-[6%] w-20 md:w-28 opacity-70 pointer-events-none" />
+      <div className="relative max-w-[1200px] mx-auto px-6 md:px-10">
+        <h2 className="text-center font-serif-jp text-xl md:text-2xl text-ink mb-3">
+          MENU／メニュー・料金
+        </h2>
+        <div className="flex flex-col md:flex-row gap-6 md:gap-8 mt-10">
+          <MenuTable title="整体・鍼" badge="約60分" headerBg="bg-sage">
+            {bodyMenu.map((m, i) => <MenuRow key={m[0]} name={m[0]} price={m[1]} alt={i % 2 === 1} />)}
+          </MenuTable>
+          <MenuTable title="脱毛" badge="約60分" headerBg="bg-[#D9A29A]">
+            {hairMenuLeft.map((m, i) => <MenuRow key={m[0]} name={m[0]} price={m[1]} alt={i % 2 === 1} />)}
+            <div className="grid grid-cols-2">
+              {hairMenuRight.map((m) => (
+                <div key={m[0]} className="px-5 py-3 text-[13px] md:text-sm bg-white border-t border-[#EAE5DC] first:border-r">
+                  <div className="text-ink">{m[0]}</div>
+                  <div className="text-ink font-medium">{m[1]}</div>
+                </div>
+              ))}
+            </div>
+            <div className="px-5 py-3 text-[12px] leading-[1.7] bg-[#F7F4EE] border-t border-[#EAE5DC] text-inkgray">
+              <div className="text-ink font-medium">一律 ¥5,000</div>
+              <div>・掌・へそ周り・お尻・その他</div>
+            </div>
+          </MenuTable>
+        </div>
+        <p className="text-center text-[12px] text-inkgray mt-8">
+          ※その他メニューもございます。詳細はLINEにてご案内いたします。
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Owner ---------------- */
+function OwnerInfoCard({ title, items }) {
+  return (
+    <div className="bg-sagelight rounded-[4px] p-6 md:p-8">
+      <p className="text-sm font-semibold text-ink pb-3 border-b border-dotted border-sage/50">{title}</p>
+      <ul className="mt-4 text-[13px] leading-[2] text-inkgray space-y-1">
+        {items.map((item) => (
+          <li key={item} className="flex gap-2">
+            <span className="text-sage mt-2 w-1 h-1 rounded-full bg-sage shrink-0" />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+function Owner() {
+  return (
+    <section className="relative bg-cream pb-16 md:pb-24 overflow-hidden">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+        <div className="grid md:grid-cols-2 gap-8 md:gap-14 items-center">
+          <div>
+            <p className="text-[12px] tracking-[0.2em] text-sage font-semibold">オーナー紹介</p>
+            <h3 className="font-serif-jp text-2xl md:text-3xl text-ink mt-3">保串太郎</h3>
+            <p className="text-[12px] tracking-[0.15em] text-inkgray mt-1">HOKUSHI TARO</p>
+            <p className="mt-5 text-[13px] md:text-sm leading-[1.9] text-inkgray">
+              お客様一人ひとりの悩みに寄り添い、「来てよかった」と思っていただける施術を目指しています。大切にしていることは「丁寧なカウンセリング」と「一人ひとりに合わせた施術」です。心身ともに健康で美しい毎日をサポートします。
+            </p>
+          </div>
+          <img
+            src={ph(600, 500, 'E9E4DA', '2B2926', 'Owner Photo')}
+            className="w-full rounded-[4px] object-cover aspect-[6/5]"
+            alt="院長"
+          />
+        </div>
+        <div className="grid md:grid-cols-2 gap-6 mt-10 md:mt-14">
+          <OwnerInfoCard
+            title="経歴"
+            items={["◯◯整体院にて5年間勤務", "美容鍼灸サロンにて3年間勤務", "2024年 サンプルサロン開業"]}
+          />
+          <OwnerInfoCard
+            title="資格"
+            items={["柔道整復師", "鍼灸師", "美容鍼灸師", "JATIトレーニング指導者"]}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Flow ---------------- */
+const flow = [
+  { n: "01", t: "ご予約", img: "images/flow-01.jpg", d: "LINE・お電話でご予約ください。", Icon: SmartphoneIcon },
+  { n: "02", t: "カウンセリング", img: "images/flow-02.jpg", d: "お悩みやご希望を丁寧にお伺いします。", Icon: ClipboardIcon },
+  { n: "03", t: "施術", img: "images/flow-03.jpg", d: "お客様に合わせた施術を行います。", Icon: HandsIcon },
+  { n: "04", t: "アフターケア", img: "images/flow-04.jpg", d: "施術後のアドバイスや生活習慣のご提案。", Icon: SparkleIcon },
+  { n: "05", t: "お会計・次回予約", img: "images/flow-05.jpg", d: "お会計後、次回のご予約も可能です。", Icon: CalculatorIcon },
+];
+function FlowStep({ f }) {
+  return (
+    <div className="w-[150px] md:w-[180px] flex flex-col items-center text-center">
+      <div className="relative">
+        <img
+          src={f.img}
+          className="w-28 h-28 md:w-36 md:h-36 rounded-[10px] object-cover"
+          alt={f.t}
+        />
+        <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-white border border-[#EAE5DC] flex items-center justify-center text-sage">
+          <f.Icon size={15} strokeWidth={1.8} />
+        </div>
+      </div>
+      <p className="mt-4 text-[11px] text-sage font-serif-jp">{f.n}</p>
+      <p className="text-sm font-semibold text-ink mt-0.5">{f.t}</p>
+      <p className="mt-2 text-[11px] leading-[1.7] text-inkgray">{f.d}</p>
+    </div>
+  );
+}
+function Flow() {
+  const topRow = flow.slice(0, 3);
+  const bottomRow = flow.slice(3);
+  return (
+    <section id="flow" className="relative bg-cream py-16 md:py-24 scroll-mt-[84px] overflow-hidden">
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: 'url(images/bg-texture-blue.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+      />
+      <div className="absolute inset-0 bg-cream/70" />
+      <div className="relative max-w-[1200px] mx-auto px-6 md:px-10">
+        <h2 className="text-center font-serif-jp text-xl md:text-2xl text-ink mb-14">
+          ご利用の流れ
+        </h2>
+        <div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-10">
+          {topRow.map((f, i) => (
+            <React.Fragment key={f.n}>
+              <FlowStep f={f} />
+              {i < topRow.length - 1 && (
+                <ChevronRight className="hidden md:block text-[#D8D2C6] mt-16 shrink-0" size={18} />
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-10 mt-10">
+          {bottomRow.map((f, i) => (
+            <React.Fragment key={f.n}>
+              <FlowStep f={f} />
+              {i < bottomRow.length - 1 && (
+                <ChevronRight className="hidden md:block text-[#D8D2C6] mt-16 shrink-0" size={18} />
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- FAQ ---------------- */
+const faqsLeft = [
+  { q: "痛みはありますか？", a: "施術内容によって感じ方には個人差がありますが、できる限り負担を抑えた施術を心がけています。脱毛もお肌の状態を確認しながら出力を調整しますので、痛みが不安な方もお気軽にご相談ください。" },
+  { q: "どのくらいの頻度で通えばいいですか？", a: "お悩みや施術内容によって異なりますが、整体はお身体の状態に合わせて2〜4週間に1回程度、脱毛は毛周期に合わせて1〜2か月に1回程度を目安にご案内しています。" },
+  { q: "男性でも脱毛は受けられますか？", a: "はい、男性の方もご利用いただけます。ヒゲ脱毛をはじめ、腕・脚・全身など幅広い部位に対応しています。初めての方にも分かりやすくご説明いたします。" },
+];
+const faqsRight = [
+  { q: "駐車場はありますか？", a: "近隣に提携コインパーキングがございます。お車でお越しの際は、ご予約時に詳しい場所をご案内いたします。" },
+  { q: "予約の変更やキャンセルはできますか？", a: "はい、可能です。ご予定が変わった場合は、公式LINEまたはお電話にてお早めにご連絡ください。可能な限り別の日程をご案内いたします。" },
+  { q: "支払い方法を教えてください。", a: "現金のほか、各種クレジットカードやキャッシュレス決済をご利用いただけます。対応している決済方法の詳細については、店頭またはご予約時にご確認ください。" },
+];
+function FaqRow({ q, a }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-[#EAE5DC]">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between gap-4 py-4 text-left">
+        <span className="text-[13px] md:text-sm text-ink">
+          <span className="text-sage font-semibold mr-2">Q.</span>{q}
+        </span>
+        <PlusIcon size={16} className={`text-sage shrink-0 transition-transform ${open ? "rotate-45" : ""}`} />
+      </button>
+      {open && (
+        <p className="text-[12px] md:text-[13px] leading-[1.9] text-inkgray pb-4 pr-7">
+          <span className="text-inkgray/70 font-semibold mr-2">A.</span>{a}
+        </p>
+      )}
+    </div>
+  );
+}
+function Faq() {
+  return (
+    <section id="faq" className="relative bg-cream py-16 md:py-24 scroll-mt-[84px] overflow-hidden">
+      <div className="relative max-w-[1000px] mx-auto px-6 md:px-10">
+        <h2 className="text-center font-serif-jp text-xl md:text-2xl text-ink mb-12">
+          よくあるご質問
+        </h2>
+        <div className="grid md:grid-cols-2 gap-x-12">
+          <div>{faqsLeft.map((f) => <FaqRow key={f.q} q={f.q} a={f.a} />)}</div>
+          <div>{faqsRight.map((f) => <FaqRow key={f.q} q={f.q} a={f.a} />)}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Access ---------------- */
+function Access() {
+  return (
+    <section id="access" className="relative bg-cream py-16 md:py-24 scroll-mt-[84px] overflow-hidden">
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: 'url(images/bg-texture-green.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+      />
+      <div className="absolute inset-0 bg-cream/70" />
+      <img src="images/deco-circle-outline.png" alt="" className="absolute top-4 right-[8%] w-16 md:w-20 opacity-70 pointer-events-none" />
+      <div className="relative max-w-[1200px] mx-auto px-6 md:px-10">
+        <h2 className="font-serif-jp text-xl md:text-2xl text-ink mb-8">アクセス</h2>
+        <div className="grid md:grid-cols-[260px_1fr_1fr] gap-6">
+          <div className="text-[13px] leading-[2] text-inkgray">
+            <p>〒000-0000</p>
+            <p>大阪府大阪市◯◯区◯◯町1-2-3<br />◯◯ビル1F</p>
+            <p className="mt-2">・◯◯駅から徒歩5分</p>
+            <p>・近隣にコインパーキングあり</p>
+          </div>
+          <div className="relative bg-[#EDEAE3] rounded-[4px] aspect-[4/3] md:aspect-auto flex items-center justify-center overflow-hidden">
+            <div className="absolute inset-0 opacity-40" style={{backgroundImage: 'linear-gradient(#D9D4C8 1px, transparent 1px), linear-gradient(90deg, #D9D4C8 1px, transparent 1px)', backgroundSize: '24px 24px'}} />
+            <div className="relative flex flex-col items-center gap-1">
+              <MapPinIcon className="text-ink" size={26} />
+              <span className="text-[12px] bg-white px-2 py-1 rounded shadow text-ink">サンプルサロン</span>
+            </div>
+          </div>
+          <div className="relative rounded-[4px] overflow-hidden aspect-[4/3] md:aspect-auto">
+            <img src="images/access-room.jpg" className="w-full h-full object-cover" alt="施術室" />
+            <div className="absolute bottom-3 left-3 bg-white/90 px-3 py-1.5 rounded text-[12px] text-ink">サンプルサロン</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- CTA Bar ---------------- */
+function CtaBar() {
+  return (
+    <section className="bg-sage">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="text-center md:text-left">
+          <div className="flex items-center gap-2 justify-center md:justify-start text-white font-semibold text-base">
+            <LineIcon size={18} />
+            24時間受付中！
+          </div>
+          <p className="text-[12px] text-white/85 mt-1">ご予約・ご相談はLINEが便利です</p>
+        </div>
+        <div className="flex items-center gap-5">
+          <a href="#" className="inline-flex items-center gap-1.5 bg-white text-sagedark text-sm font-medium pl-4 pr-3 py-2.5 rounded-full hover:opacity-90 transition">
+            <span>LINEで予約する</span>
+            <ChevronRight size={15} />
+          </a>
+          <div className="flex items-center gap-1.5 text-white text-sm">
+            <PhoneIcon size={16} />
+            0120-345-678
+          </div>
+          <a href="#" className="hidden sm:flex items-center gap-1 text-white text-[13px] underline underline-offset-2">
+            Instagramはこちら <ChevronRight size={13} />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Footer ---------------- */
+function Footer() {
+  return (
+    <footer className="relative bg-footerbg text-[#C9C4BC] pt-14 pb-8">
+      <button className="absolute right-6 md:right-10 -top-6 w-12 h-12 rounded-full bg-sage text-white flex items-center justify-center shadow-lg hover:opacity-90">
+        <ArrowUpIcon size={18} />
+      </button>
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+        <div className="flex flex-col md:flex-row md:items-start gap-10 md:gap-14 pb-10 border-b border-white/10">
+          <div className="shrink-0 whitespace-nowrap">
+            <div className="font-serif-jp text-white text-base">サンプルサロン</div>
+            <div className="text-[11px] tracking-widest mt-0.5">整体・鍼・脱毛</div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-10 gap-y-5 text-[12px] flex-1">
+            <div className="whitespace-nowrap">
+              <p className="text-white/60 mb-1">営業時間</p>
+              <p>9:00〜13:00／15:00〜20:00</p>
+            </div>
+            <div className="whitespace-nowrap">
+              <p className="text-white/60 mb-1">定休日</p>
+              <p>木曜・日曜</p>
+            </div>
+            <div className="whitespace-nowrap">
+              <p className="text-white/60 mb-1">電話番号</p>
+              <p>0120-345-678</p>
+            </div>
+            <div className="max-w-[180px]">
+              <p className="text-white/60 mb-1">所在地</p>
+              <p>大阪府大阪市◯◯区◯◯町1-2-3 ◯◯ビル1F</p>
+            </div>
+          </div>
+
+          <div className="shrink-0">
+            <p className="text-white/60 text-[12px] mb-2">Follow Us</p>
+            <div className="flex flex-col gap-2">
+              <a href="#" className="flex items-center gap-1.5 text-[12px] whitespace-nowrap hover:text-white"><LineIcon size={15} />LINE公式アカウント</a>
+              <a href="#" className="flex items-center gap-1.5 text-[12px] whitespace-nowrap hover:text-white"><InstagramIcon size={15} />Instagram</a>
+              <a href="#" className="flex items-center gap-1.5 text-[12px] whitespace-nowrap hover:text-white"><HotpepperDot />ホットペッパービューティー</a>
+            </div>
+          </div>
+        </div>
+        <p className="text-center text-[11px] text-white/50 pt-6">© 2024 サンプルサロン All Rights Reserved.</p>
+      </div>
+    </footer>
+  );
+}
+
+/* ---------------- App ---------------- */
+function App() {
+  return (
+    <div className="min-h-screen bg-cream">
+      <Header />
+      <Hero />
+      <Concept />
+      <Concerns />
+      <Reasons />
+      <Menu />
+      <Owner />
+      <Flow />
+      <Faq />
+      <Access />
+      <CtaBar />
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
